@@ -1,0 +1,1842 @@
+/* ===========================================
+   LocalInvoice - Styles
+   Zero servers. Zero data exposure.
+   =========================================== */
+
+/* CSS Variables */
+:root {
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger-color: #dc2626;
+    --danger-hover: #b91c1c;
+    --text-color: #1f2937;
+    --text-muted: #596066;
+    --border-color: #e5e7eb;
+    --background: #f3f4f6;
+    --surface: #ffffff;
+    --editor-width: 360px;
+    --invoice-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --scrollbar-thumb: #c5c9d0;
+    --scrollbar-thumb-hover: #a9aeb8;
+}
+
+/* Screen reader only utility */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Thin, unobtrusive scrollbars.
+   Firefox renders these natively; the ::-webkit-* rules bring
+   Chrome/Edge/Safari in line — no JS or external libraries. */
+* {
+    scrollbar-width: thin;                                  /* Firefox */
+    scrollbar-color: var(--scrollbar-thumb) transparent;   /* Firefox: thumb track */
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 8px;
+    /* Transparent border + padding-box clip slims the visible thumb,
+       mimicking Firefox's thin scrollbar. */
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-color);
+    background: var(--background);
+}
+
+/* ===========================================
+   App Layout
+   =========================================== */
+
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.tagline {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    flex: 1;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    /* Let the page be the primary scroller and the sidebars stick.
+       align-items keeps each panel at its natural height instead of
+       stretching to the tall invoice sheet. */
+    align-items: flex-start;
+}
+
+.app-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border-color);
+    padding: 12px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.app-footer p {
+    margin: 0;
+}
+
+/* ===========================================
+   Editor Panel
+   =========================================== */
+
+.editor-panel {
+    width: var(--editor-width);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: var(--invoice-shadow);
+    /* The form is long, so it keeps its own scroll, but stays pinned
+       in view (sticky) while the page scrolls the invoice sheet. */
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+}
+
+.form-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+/* Currency rides along on the invoice # row, so it only needs room for "$ USD" */
+.form-row .form-group-currency {
+    flex: 0 0 100px;
+}
+
+/* Inline checkbox + label (e.g. "Show currency in Rate column") */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    margin-bottom: 0;
+    /* Align with sibling inputs that sit under their own top label */
+    padding-top: 22px;
+}
+
+/* Checkbox on a row of its own - no labelled sibling to line up with */
+.checkbox-label-standalone {
+    padding-top: 0;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Form Controls */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-color);
+    background: var(--surface);
+    transition: border-color 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+/* Input with inline button */
+.input-with-button {
+    display: flex;
+    gap: 4px;
+}
+
+.input-with-button input {
+    flex: 1;
+    min-width: 0;
+}
+
+.btn-input-action {
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s ease;
+}
+
+.btn-input-action:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: var(--background);
+}
+
+input[type="file"] {
+    font-size: 12px;
+}
+
+/* Logo Drop Zone */
+.logo-drop-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.logo-drop-zone:hover,
+.logo-drop-zone:focus {
+    border-color: var(--primary-color);
+    background-color: rgba(37, 99, 235, 0.05);
+    outline: none;
+}
+
+.logo-drop-zone.drag-over {
+    border-color: var(--primary-color);
+    background-color: rgba(37, 99, 235, 0.1);
+    border-style: solid;
+}
+
+.logo-drop-zone .drop-zone-text {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.logo-drop-zone input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.logo-drop-zone.has-logo .drop-zone-text {
+    display: none;
+}
+
+.logo-drop-zone .logo-preview {
+    max-width: 100%;
+    max-height: 60px;
+    object-fit: contain;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: var(--border-color);
+    color: var(--text-color);
+}
+
+.btn-secondary:hover {
+    background: #d1d5db;
+}
+
+.btn-danger {
+    background: var(--danger-color);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: var(--danger-hover);
+}
+
+.btn-small {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Templates Panel (Right Side) */
+.templates-panel {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: var(--invoice-shadow);
+    padding: 16px;
+    /* This panel is normally far shorter than the invoice sheet, so it
+       gets NO scrollbar of its own — it just sticks in place while the
+       page scrolls. (The page's own scroll reveals it on short windows.) */
+    position: sticky;
+    top: 24px;
+}
+
+/* ===========================================
+   Collapsible Panels
+   Each side panel can be collapsed to a thin rail to give the
+   invoice sheet more room (helpful on smaller screens).
+   =========================================== */
+
+.panel-toolbar {
+    /* Stays pinned at the top of the panel even while the panel scrolls. */
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    background: var(--surface);
+}
+
+.editor-panel .panel-toolbar {
+    justify-content: flex-end;   /* collapse button hugs the inner (right) edge */
+    padding: 8px 8px 0;
+}
+
+.templates-panel .panel-toolbar {
+    justify-content: flex-start; /* inner edge is the left for the right-hand panel */
+    padding: 0 0 8px;
+}
+
+.panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.panel-toggle:hover {
+    background: var(--background);
+    color: var(--text-color);
+}
+
+.panel-toggle-arrow {
+    font-size: 15px;
+    line-height: 1;
+}
+
+/* Arrow points the way the panel will move: outward to collapse,
+   inward to restore. */
+.editor-panel .panel-toggle-arrow::before { content: '\2039'; }      /* ‹ */
+.templates-panel .panel-toggle-arrow::before { content: '\203A'; }   /* › */
+.editor-panel.collapsed .panel-toggle-arrow::before { content: '\203A'; }
+.templates-panel.collapsed .panel-toggle-arrow::before { content: '\2039'; }
+
+/* The text label only appears on the collapsed rail. */
+.panel-toggle-label { display: none; }
+
+/* Collapsed state: shrink to a thin rail and hide everything but the toggle. */
+.editor-panel.collapsed,
+.templates-panel.collapsed {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.editor-panel.collapsed > form,
+.templates-panel.collapsed > :not(.panel-toolbar) {
+    display: none;
+}
+
+.editor-panel.collapsed .panel-toolbar,
+.templates-panel.collapsed .panel-toolbar {
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.collapsed .panel-toggle {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+}
+
+.collapsed .panel-toggle-label {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.templates-panel h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Logo Position Settings */
+.logo-position-settings {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo-position-settings h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.logo-position-settings select {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: white;
+}
+
+/* Font Settings */
+.font-settings {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.font-settings .form-group {
+    margin-bottom: 10px;
+}
+
+.font-settings select {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: white;
+}
+
+.font-style-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-style {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s ease;
+}
+
+.btn-style:hover {
+    background: #f3f4f6;
+}
+
+.btn-style.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.templates-section h2 {
+    margin-top: 0;
+}
+
+/* Floating Font Toolbar */
+.font-toolbar {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.font-toolbar select {
+    padding: 4px 6px;
+    font-size: 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+}
+
+.font-toolbar select:first-of-type {
+    width: 100px;
+}
+
+.font-toolbar select:nth-of-type(2) {
+    width: 60px;
+}
+
+.btn-toolbar {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-toolbar:hover {
+    background: #f3f4f6;
+}
+
+.btn-toolbar.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.btn-toolbar-clear {
+    margin-left: 4px;
+    color: var(--text-muted);
+}
+
+.btn-toolbar-clear:hover {
+    background: var(--danger-color);
+    color: white;
+    border-color: var(--danger-color);
+}
+
+.template-save {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.template-save .form-group {
+    margin-bottom: 0;
+}
+
+.template-save .btn {
+    width: 100%;
+}
+
+.template-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.template-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--background);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.template-item:hover {
+    background: #e5e7eb;
+}
+
+.template-checkbox {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.template-item-name {
+    flex: 1;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.template-item.active .template-item-name {
+    font-weight: 600;
+}
+
+.template-item .btn-remove-template {
+    padding: 4px 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    border-radius: 3px;
+}
+
+.template-item .btn-remove-template:hover {
+    background: var(--danger-color);
+    color: white;
+}
+
+.template-empty {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 8px 0;
+}
+
+.template-import-export {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.template-import-export .btn {
+    flex: 1;
+    font-size: 12px;
+    padding: 6px 10px;
+}
+
+.template-status {
+    font-size: 12px;
+    color: var(--success-color, #16a34a);
+    padding: 8px 0;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.template-status.visible {
+    opacity: 1;
+}
+
+/* Line Item Editor */
+.line-item-row {
+    display: grid;
+    grid-template-columns: 1fr 60px 80px 30px;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: start;
+}
+
+.line-item-row input {
+    padding: 6px 8px;
+    font-size: 13px;
+}
+
+.line-item-row .btn-remove-item {
+    padding: 6px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.line-item-row .btn-remove-item:hover {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+    color: white;
+}
+
+/* ===========================================
+   Invoice Preview
+   =========================================== */
+
+.invoice-preview {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    overflow: auto;
+    padding: 20px;
+}
+
+.invoice {
+    width: 210mm;
+    min-height: 297mm;
+    background: white;
+    box-shadow: var(--invoice-shadow);
+    padding: 40px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Invoice Header */
+/* Header laid out as 4 corners:
+   top-left = From (brand), top-right = INVOICE + number,
+   bottom-left = Bill To, bottom-right = dates + balance */
+.invoice-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "brand  title"
+        "billto meta";
+    column-gap: 20px;
+    row-gap: 32px;
+    align-items: start;
+    margin-bottom: 40px;
+}
+
+.invoice-brand {
+    grid-area: brand;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+/* Logo Position: Right - swap logo and company */
+.invoice.logo-right .invoice-brand {
+    flex-direction: row-reverse;
+}
+
+/* Logo Position: Top - stack vertically, logo on top */
+.invoice.logo-top .invoice-brand {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Logo Position: Bottom - stack vertically, logo on bottom */
+.invoice.logo-bottom .invoice-brand {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+}
+
+.invoice-logo-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+/* Hide wrapper when no logo */
+.invoice-logo-wrapper:has(.invoice-logo:empty) {
+    display: none;
+}
+
+.invoice-logo img {
+    max-width: 100px;
+    max-height: 80px;
+    object-fit: contain;
+}
+
+.btn-remove-logo-preview {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: var(--danger-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.invoice-logo-wrapper:hover .btn-remove-logo-preview {
+    opacity: 1;
+}
+
+.btn-remove-logo-preview:hover {
+    background: var(--danger-hover);
+}
+
+/* Hide button when no logo */
+.invoice-logo:empty + .btn-remove-logo-preview {
+    display: none;
+}
+
+.invoice-company h2 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.invoice-company p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: pre-line;
+}
+
+.invoice-title {
+    grid-area: title;
+    text-align: right;
+}
+
+.invoice-title-text {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+    /* line-height 1 removes the extra half-leading a large font adds above its
+       glyphs, so the cap top lines up with the first line of the From block */
+    line-height: 1;
+    color: var(--text-color);
+    letter-spacing: 2px;
+}
+
+/* Invoice number under the title (top-right), shown on screen and print */
+.invoice-number-line {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.invoice-number-hash {
+    color: var(--text-muted);
+}
+
+/* Balance due row hidden on screen */
+.balance-due-row {
+    display: none;
+}
+
+.btn-reset-number {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    background: transparent;
+    color: #9ca3af;
+    border: none;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.invoice-number-line:hover .btn-reset-number {
+    opacity: 1;
+}
+
+.btn-reset-number:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.invoice-meta {
+    grid-area: meta;
+    border-collapse: collapse;
+    justify-self: end;
+}
+
+.invoice-meta td {
+    padding: 2px 0;
+    font-size: 11px;
+}
+
+.invoice-meta td:first-child {
+    color: var(--text-muted);
+    padding-right: 12px;
+    text-align: right;
+}
+
+.invoice-meta td:last-child {
+    font-weight: 500;
+    text-align: left;
+}
+
+/* Bill To Section (bottom-left corner of the header grid) */
+.invoice-bill-to {
+    grid-area: billto;
+}
+
+.invoice-bill-to h3 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+.invoice-bill-to p {
+    margin: 0;
+    font-size: 12px;
+    white-space: pre-line;
+}
+
+.invoice-bill-to p:first-of-type {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Line Items Table */
+.invoice-items {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+}
+
+.invoice-items th {
+    background: var(--background);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.invoice-items td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+}
+
+.invoice-items .item-description {
+    width: 50%;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.invoice-items .item-quantity,
+.invoice-items .item-rate,
+.invoice-items .item-amount {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.invoice-items tbody tr:last-child td {
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Editable line item cells */
+.invoice-items td[contenteditable] {
+    outline: none;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+}
+
+.invoice-items td[contenteditable]:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.invoice-items td[contenteditable]:focus {
+    background-color: rgba(37, 99, 235, 0.1);
+}
+
+.invoice-items td[contenteditable]:empty::before {
+    content: 'Item description';
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.invoice-items td.item-quantity[contenteditable]:empty::before {
+    content: '0';
+}
+
+.invoice-items td.item-rate[contenteditable]:empty::before {
+    content: '0';
+}
+
+/* Add item button in preview */
+.invoice-items-wrapper {
+    position: relative;
+}
+
+.btn-add-item-preview {
+    display: block;
+    margin-left: auto;
+    margin-top: -8px;
+    margin-bottom: 24px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--primary-color);
+    background: transparent;
+    border: 1px dashed var(--primary-color);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-add-item-preview:hover {
+    background: var(--primary-color);
+    color: white;
+    border-style: solid;
+}
+
+/* Row remove button */
+.item-remove {
+    width: 30px;
+    text-align: center;
+}
+
+.btn-remove-row {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+    line-height: 1;
+}
+
+.btn-remove-row:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Totals Section */
+.invoice-totals-section {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    margin-bottom: 40px;
+    gap: 40px;
+}
+
+.invoice-bank {
+    flex: 1;
+    max-width: 300px;
+    margin-right: auto;
+}
+
+.invoice-bank h3 {
+    margin: 0 0 6px 0;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.invoice-bank p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: pre-line;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.invoice-totals {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.invoice-totals table {
+    border-collapse: collapse;
+    min-width: 250px;
+}
+
+.invoice-totals td {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.invoice-totals td:first-child {
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.invoice-totals td:last-child {
+    text-align: right;
+    font-weight: 500;
+    min-width: 100px;
+}
+
+.invoice-totals .total-row td {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-color);
+    border-top: 2px solid var(--text-color);
+    padding-top: 12px;
+}
+
+/* When the subtotal row is hidden, drop the divider line above the total. */
+.invoice-totals.no-subtotal .total-row td {
+    border-top: none;
+    padding-top: 6px;
+}
+
+/* Notes & Terms */
+.invoice-footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+}
+
+.invoice-notes,
+.invoice-terms {
+    margin-bottom: 16px;
+}
+
+.invoice-notes h3,
+.invoice-terms h3 {
+    margin: 0 0 6px 0;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.invoice-notes p,
+.invoice-terms p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: pre-line;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Section remove buttons */
+.section-with-remove h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-remove-section {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    padding-bottom: 2px;
+    background: transparent;
+    color: #9ca3af;
+    border: none;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.section-with-remove:hover .btn-remove-section {
+    opacity: 1;
+}
+
+.btn-remove-section:hover {
+    background: var(--danger-color);
+    color: white;
+}
+
+/* ===========================================
+   Editable Elements
+   =========================================== */
+
+.editable {
+    outline: none;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+    min-height: 1em;
+}
+
+.editable:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.editable:focus {
+    background-color: rgba(37, 99, 235, 0.1);
+}
+
+/* Placeholder for empty editable fields */
+.editable:empty::before {
+    content: attr(data-placeholder);
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* Don't show placeholder when focused and typing */
+.editable:focus:empty::before {
+    color: #d1d5db;
+}
+
+/* Editable date fields with date picker */
+.date-cell {
+    position: relative;
+}
+
+.editable-date {
+    cursor: pointer;
+    display: inline-block;
+}
+
+.date-input-wrapper {
+    position: relative;
+}
+
+.date-input-wrapper input[type="text"] {
+    cursor: pointer;
+    width: 100%;
+}
+
+.date-picker-hidden {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+}
+
+/* ===========================================
+   PDF Export Styles (used by html2pdf)
+   =========================================== */
+
+.invoice.pdf-export .no-print,
+.invoice.pdf-export .btn-remove-item,
+.invoice.pdf-export .btn-add-item-preview,
+.invoice.pdf-export .btn-remove-notes,
+.invoice.pdf-export .btn-remove-terms,
+.invoice.pdf-export .btn-remove-bank,
+.invoice.pdf-export .btn-remove-logo-preview,
+.invoice.pdf-export .btn-reset-number,
+.invoice.pdf-export .font-toolbar,
+.invoice.pdf-export .item-remove {
+    display: none !important;
+}
+
+.invoice.pdf-export .editable:empty {
+    display: none !important;
+}
+
+.invoice.pdf-export .editable:empty::before {
+    display: none !important;
+}
+
+/* Show balance due in PDF (it is hidden on screen) */
+.invoice.pdf-export .balance-due-row {
+    display: table-row;
+}
+
+.invoice.pdf-export .balance-due-row td {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color);
+    background: var(--background);
+}
+
+.invoice.pdf-export .balance-due-row td:first-child {
+    text-align: right;
+    color: var(--text-color);
+}
+
+.invoice.pdf-export .invoice-notes.is-empty,
+.invoice.pdf-export .invoice-terms.is-empty,
+.invoice.pdf-export .invoice-bank.is-empty {
+    display: none !important;
+}
+
+.invoice.pdf-export .invoice-footer:has(.invoice-notes.is-empty):has(.invoice-terms.is-empty) {
+    display: none !important;
+}
+
+/* ===========================================
+   Print Styles
+   =========================================== */
+
+@media print {
+    /* Hide non-printable elements */
+    .no-print,
+    .btn-reset-number {
+        display: none !important;
+    }
+
+    /* Reset body */
+    body {
+        background: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Reset container */
+    .app-container {
+        min-height: auto;
+    }
+
+    .main-content {
+        padding: 0;
+        overflow: visible;
+    }
+
+    .invoice-preview {
+        padding: 0;
+        overflow: visible;
+    }
+
+    /* Invoice takes full page */
+    .invoice {
+        width: 100%;
+        min-height: auto;
+        box-shadow: none;
+        padding: 15mm;
+        margin: 0;
+    }
+
+    /* Ensure colors print */
+    .invoice-title-text {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Show balance due when printing (hidden on screen) */
+    .balance-due-row {
+        display: table-row !important;
+    }
+
+    .balance-due-row td {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--text-color) !important;
+        background: var(--background) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .balance-due-row td:first-child {
+        text-align: right !important;
+        color: var(--text-color) !important;
+    }
+
+    .invoice-items th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        background: #f3f4f6 !important;
+    }
+
+    /* Page settings - margin: 0 removes browser headers/footers */
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    /* Fallback for browsers that still show headers/footers */
+    html {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Prevent page breaks inside elements */
+    .invoice-header,
+    .invoice-totals,
+    .invoice-footer {
+        break-inside: avoid;
+    }
+
+    .invoice-items tr {
+        break-inside: avoid;
+    }
+
+    /* Hide editable styling and empty placeholders when printing */
+    .editable {
+        background: none !important;
+    }
+
+    .editable:empty {
+        display: none;
+    }
+
+    .editable:empty::before {
+        display: none;
+    }
+
+    /* Hide date pickers when printing */
+    .date-picker-hidden {
+        display: none !important;
+    }
+
+    /* Hide notes/terms/bank sections when empty */
+    .invoice-notes.is-empty,
+    .invoice-terms.is-empty,
+    .invoice-bank.is-empty {
+        display: none !important;
+    }
+
+    /* Hide entire footer if both notes and terms are empty */
+    .invoice-footer:has(.invoice-notes.is-empty):has(.invoice-terms.is-empty) {
+        display: none;
+    }
+
+    /* Hide remove column in print */
+    .item-remove {
+        display: none !important;
+    }
+}
+
+/* ===========================================
+   Help Icon & Popup
+   =========================================== */
+
+.btn-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    vertical-align: middle;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.btn-help:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.help-popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.help-popup-overlay.visible {
+    display: flex;
+}
+
+.help-popup {
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    max-width: 560px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 28px 32px;
+    position: relative;
+}
+
+.help-popup-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.help-popup-close:hover {
+    background: var(--background);
+    color: var(--text-color);
+}
+
+.help-popup h2 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.help-popup h3 {
+    margin: 20px 0 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.help-popup h3:first-of-type {
+    margin-top: 0;
+}
+
+.help-popup p {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.help-popup p:last-child {
+    margin-bottom: 0;
+}
+
+.help-popup strong {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.help-popup .help-section {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.help-popup .help-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.help-popup .help-section:first-child {
+    padding-top: 0;
+}
+
+.help-popup kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--text-color);
+    background: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    box-shadow: 0 1px 0 var(--border-color);
+}
+
+.help-popup .shortcut-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.help-popup .shortcut-keys {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.help-popup .warning-text {
+    color: #b45309;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* ===========================================
+   Responsive Adjustments
+   =========================================== */
+
+@media screen and (max-width: 1400px) {
+    .templates-panel {
+        width: 200px;
+    }
+}
+
+@media screen and (max-width: 1200px) {
+    .main-content {
+        flex-direction: column;
+    }
+
+    .editor-panel {
+        width: 100%;
+        max-height: none;
+        /* Stacked layout: panels are full-width rows, so drop the
+           sticky pinning (it would overlap the next row). */
+        position: static;
+    }
+
+    .templates-panel {
+        width: 100%;
+        max-height: none;
+        order: -1;
+        position: static;
+    }
+
+    /* Stacked layout: a collapsed panel is a full-width slim bar
+       (it hides its content vertically rather than shrinking sideways). */
+    .editor-panel.collapsed,
+    .templates-panel.collapsed {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .collapsed .panel-toggle {
+        flex-direction: row;
+    }
+
+    .collapsed .panel-toggle-label {
+        writing-mode: horizontal-tb;
+    }
+
+    .editor-panel .panel-toolbar,
+    .templates-panel .panel-toolbar {
+        justify-content: flex-start;
+    }
+
+    .template-save {
+        flex-direction: row;
+        align-items: flex-end;
+    }
+
+    .template-save .btn {
+        width: auto;
+    }
+
+    .template-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .template-item {
+        flex: 0 0 auto;
+    }
+
+    .invoice-preview {
+        justify-content: flex-start;
+    }
+
+    .invoice {
+        width: 100%;
+        min-height: auto;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .app-header {
+        padding: 12px 16px;
+    }
+
+    .app-header h1 {
+        font-size: 20px;
+    }
+
+    .tagline {
+        display: none;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .invoice {
+        padding: 20px;
+    }
+
+    .invoice-header {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "brand"
+            "title"
+            "billto"
+            "meta";
+        row-gap: 20px;
+    }
+
+    .invoice-title {
+        text-align: left;
+    }
+
+    .invoice-number-line {
+        justify-content: flex-start;
+    }
+
+    .invoice-title-text {
+        font-size: 24px;
+    }
+
+    .invoice-meta {
+        justify-self: start;
+    }
+
+    .line-item-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}

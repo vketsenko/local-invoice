@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalInvoice - Free Private Invoice Generator</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Free, private invoice generator that works 100% in your browser. No servers, no sign-up, no data collection. Create professional invoices instantly with PDF export, templates, and customizable styling.">
+    <meta name="keywords" content="invoice generator, free invoice, private invoice, invoice maker, invoice creator, PDF invoice, online invoice, no sign up, browser based, offline invoice, invoice template, professional invoice">
+    <meta name="author" content="LocalInvoice">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LocalInvoice - Free Private Invoice Generator">
+    <meta property="og:description" content="Create professional invoices for free. 100% private - all data stays in your browser. No servers, no sign-up required.">
+    <meta property="og:site_name" content="LocalInvoice">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="LocalInvoice - Free Private Invoice Generator">
+    <meta name="twitter:description" content="Create professional invoices for free. 100% private - all data stays in your browser. No servers, no sign-up required.">
+
+    <!-- Additional SEO -->
+    <meta name="application-name" content="LocalInvoice">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="canonical" href="">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header - hidden when printing -->
+        <header class="app-header no-print">
+            <h1>LocalInvoice</h1>
+            <p class="tagline">Zero servers. Zero data exposure. Your invoices stay yours. <button type="button" class="btn-help" id="btn-help-about" title="How it works">?</button></p>
+            <div class="header-actions">
+                <button type="button" id="btn-new" class="btn btn-secondary">New Invoice</button>
+                <button type="button" id="btn-print" class="btn btn-secondary" title="Tip: Disable 'Headers and footers' in print settings for cleaner output">Print</button>
+                <button type="button" id="btn-export-pdf" class="btn btn-primary" title="Export invoice as PDF file">Export PDF</button>
+            </div>
+        </header>
+
+        <!-- Main content area -->
+        <main class="main-content">
+            <!-- Editor Panel - hidden when printing -->
+            <aside class="editor-panel no-print">
+                <div class="panel-toolbar">
+                    <button type="button" class="panel-toggle" data-panel="editor" aria-expanded="true" title="Hide editor panel" aria-label="Hide editor panel">
+                        <span class="panel-toggle-label">Editor</span>
+                        <span class="panel-toggle-arrow" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <form id="invoice-form">
+                    <!-- Company Details -->
+                    <section class="form-section">
+                        <h2>Your Company</h2>
+                        <div class="form-group">
+                            <label for="company-logo">Logo</label>
+                            <div id="logo-drop-zone" class="logo-drop-zone" role="button" tabindex="0" aria-label="Drop logo image here or click to select">
+                                <span class="drop-zone-text">Drop image here or click to select</span>
+                                <input type="file" id="company-logo" accept="image/*">
+                            </div>
+                            <button type="button" id="btn-remove-logo" class="btn btn-small btn-danger" style="display:none;">Remove Logo</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="company-name">Company Name</label>
+                            <input type="text" id="company-name" placeholder="Your Company Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="company-info">Info</label>
+                            <textarea id="company-info" rows="4" placeholder="Address, phone, email, tax ID..."></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Client Details -->
+                    <section class="form-section">
+                        <h2>Bill To</h2>
+                        <div class="form-group">
+                            <label for="client-name">Client Name</label>
+                            <input type="text" id="client-name" placeholder="Client or Company Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-info">Info</label>
+                            <textarea id="client-info" rows="4" placeholder="Address, phone, email, tax ID..."></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Invoice Details -->
+                    <section class="form-section">
+                        <h2>Invoice Details</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoice-number">Invoice #</label>
+                                <div class="input-with-button">
+                                    <input type="text" id="invoice-number" placeholder="INV-001">
+                                    <button type="button" id="btn-reset-invoice-number" class="btn-input-action" title="Reset invoice # to date format (INV-DDMMYY)">↺</button>
+                                    <button type="button" id="btn-reset-invoice-dates" class="btn-input-action" title="Reset invoice # and both dates to today (due date moved to a working day)">⧖</button>
+                                </div>
+                            </div>
+                            <div class="form-group form-group-currency">
+                                <label for="invoice-currency">Currency</label>
+                                <select id="invoice-currency">
+                                    <option value="$">$ USD</option>
+                                    <option value="€">€ EUR</option>
+                                    <option value="£">£ GBP</option>
+                                    <option value="¥">¥ JPY</option>
+                                    <option value="₹">₹ INR</option>
+                                    <option value="₽">₽ RUB</option>
+                                    <option value="₴">₴ UAH</option>
+                                    <option value="zł">zł PLN</option>
+                                    <option value="CHF">CHF</option>
+                                    <option value="A$">A$ AUD</option>
+                                    <option value="C$">C$ CAD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="currency-position">Currency Position</label>
+                            <select id="currency-position">
+                                <option value="auto">Default (automatic)</option>
+                                <option value="before">Before amount ($100.00)</option>
+                                <option value="after">After amount (100.00 $)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label checkbox-label-standalone" for="show-rate-currency">
+                                <input type="checkbox" id="show-rate-currency" checked>
+                                Show currency in Rate column
+                            </label>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoice-date">Date</label>
+                                <div class="date-input-wrapper">
+                                    <input type="text" id="invoice-date-display" readonly placeholder="Select date" aria-label="Select date">
+                                    <input type="date" id="invoice-date" class="date-picker-hidden">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice-due-date">Due Date</label>
+                                <div class="date-input-wrapper">
+                                    <input type="text" id="invoice-due-date-display" readonly placeholder="Select date" aria-label="Select date">
+                                    <input type="date" id="invoice-due-date" class="date-picker-hidden">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="date-format">Date Format</label>
+                            <select id="date-format">
+                                <option value="dd.MM.yyyy">31.12.2025</option>
+                                <option value="dd-MM-yyyy">31-12-2025</option>
+                                <option value="dd/MM/yyyy">31/12/2025</option>
+                                <option value="MM/dd/yyyy">12/31/2025</option>
+                                <option value="yyyy-MM-dd">2025-12-31</option>
+                                <option value="d MMM yyyy">31 Dec 2025</option>
+                                <option value="MMM d, yyyy">Dec 31, 2025</option>
+                                <option value="MMMM d, yyyy">December 31, 2025</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- Line Items -->
+                    <section class="form-section">
+                        <h2>Items</h2>
+                        <div id="line-items-editor">
+                            <!-- Line items will be added here dynamically -->
+                        </div>
+                        <button type="button" id="btn-add-item" class="btn btn-secondary btn-small">+ Add Item</button>
+                    </section>
+
+                    <!-- Totals Settings -->
+                    <section class="form-section">
+                        <h2>Adjustments</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="discount-value">Discount</label>
+                                <input type="number" id="discount-value" placeholder="0" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="discount-type">Type</label>
+                                <select id="discount-type">
+                                    <option value="percent">%</option>
+                                    <option value="flat">Flat</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tax-value">Tax</label>
+                                <input type="number" id="tax-value" placeholder="0" min="0" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="tax-type">Type</label>
+                                <select id="tax-type">
+                                    <option value="percent">%</option>
+                                    <option value="flat">Flat</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="shipping-value">Shipping</label>
+                            <input type="number" id="shipping-value" placeholder="0" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label" for="show-subtotal">
+                                <input type="checkbox" id="show-subtotal" checked>
+                                Show subtotal row
+                            </label>
+                        </div>
+                    </section>
+
+                    <!-- Bank Details -->
+                    <section class="form-section">
+                        <h2>Bank Details</h2>
+                        <div class="form-group">
+                            <label for="invoice-bank">Bank Details</label>
+                            <textarea id="invoice-bank" rows="3" placeholder="Bank name, account number, routing number..."></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Notes -->
+                    <section class="form-section">
+                        <h2>Notes & Terms</h2>
+                        <div class="form-group">
+                            <label for="invoice-notes">Notes</label>
+                            <textarea id="invoice-notes" rows="3" placeholder="Additional notes for the client..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="invoice-terms">Terms & Conditions</label>
+                            <textarea id="invoice-terms" rows="3" placeholder="Payment terms, late fees, etc."></textarea>
+                        </div>
+                    </section>
+                </form>
+            </aside>
+
+            <!-- Invoice Preview - this is what gets printed -->
+            <div class="invoice-preview" id="invoice-preview">
+                <div class="invoice" id="invoice">
+                    <!-- Invoice Header: 4 corners -->
+                    <!-- top-left: From  |  top-right: INVOICE + number -->
+                    <!-- bottom-left: Bill To  |  bottom-right: dates + balance -->
+                    <div class="invoice-header">
+                        <div class="invoice-brand">
+                            <div class="invoice-logo-wrapper">
+                                <div id="preview-logo" class="invoice-logo"></div>
+                                <button type="button" id="btn-remove-logo-preview" class="btn-remove-logo-preview no-print" title="Remove logo">&times;</button>
+                            </div>
+                            <div class="invoice-company">
+                                <h2 id="preview-company-name" class="editable" contenteditable="true" data-field="company.name" data-placeholder="Your Company Name" role="textbox" aria-label="Company name">Your Company Name</h2>
+                                <p id="preview-company-info" class="editable" contenteditable="true" data-field="company.info" data-placeholder="Address, phone, email..." role="textbox" aria-label="Company information" aria-multiline="true"></p>
+                            </div>
+                        </div>
+                        <div class="invoice-title">
+                            <div class="invoice-title-text" role="heading" aria-level="2">INVOICE</div>
+                            <div class="invoice-number-line">
+                                <span class="invoice-number-hash">#</span>
+                                <span id="preview-invoice-number" class="editable" contenteditable="true" data-field="invoice.number" data-placeholder="INV-001" role="textbox" aria-label="Invoice number">INV-001</span>
+                                <button type="button" class="btn-reset-number no-print" id="btn-reset-invoice-number-preview" title="Reset to date format (INV-DDMMYY)">×</button>
+                            </div>
+                        </div>
+                        <div class="invoice-bill-to">
+                            <h3>Bill To:</h3>
+                            <p id="preview-client-name" class="editable" contenteditable="true" data-field="client.name" data-placeholder="Client Name" role="textbox" aria-label="Client name"></p>
+                            <p id="preview-client-info" class="editable" contenteditable="true" data-field="client.info" data-placeholder="Address, phone, email..." role="textbox" aria-label="Client information" aria-multiline="true"></p>
+                        </div>
+                        <table class="invoice-meta">
+                            <tr>
+                                <td>Date:</td>
+                                <td class="date-cell">
+                                    <span id="preview-invoice-date" class="editable editable-date" data-field="invoice.date" data-placeholder="Date" role="button" aria-label="Invoice date - click to change" tabindex="0"></span>
+                                    <input type="date" id="preview-date-picker" class="date-picker-hidden" aria-label="Select invoice date">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Due Date:</td>
+                                <td class="date-cell">
+                                    <span id="preview-invoice-due-date" class="editable editable-date" data-field="invoice.dueDate" data-placeholder="Due Date" role="button" aria-label="Due date - click to change" tabindex="0"></span>
+                                    <input type="date" id="preview-due-date-picker" class="date-picker-hidden" aria-label="Select due date">
+                                </td>
+                            </tr>
+                            <tr class="balance-due-row">
+                                <td>Balance Due:</td>
+                                <td id="preview-balance-due"></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Line Items Table -->
+                    <div class="invoice-items-wrapper">
+                        <table class="invoice-items" role="table" aria-label="Invoice line items">
+                            <thead>
+                                <tr>
+                                    <th class="item-description" scope="col">Description</th>
+                                    <th class="item-quantity" scope="col">Qty</th>
+                                    <th class="item-rate" scope="col">Rate</th>
+                                    <th class="item-amount" scope="col">Amount</th>
+                                    <th class="item-remove no-print" scope="col"><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="preview-line-items">
+                                <!-- Items rendered here -->
+                            </tbody>
+                        </table>
+                        <button type="button" id="btn-add-item-preview" class="btn-add-item-preview no-print" aria-label="Add new line item">+ Add Item</button>
+                    </div>
+
+                    <!-- Bank Details & Totals -->
+                    <div class="invoice-totals-section">
+                        <div id="preview-bank-section" class="invoice-bank section-with-remove">
+                            <h3>Bank Details <button type="button" class="btn-remove-section no-print" data-target="bankDetails" title="Clear bank details" aria-label="Clear bank details">&times;</button></h3>
+                            <p id="preview-bank" class="editable" contenteditable="true" data-field="bankDetails" data-placeholder="Bank name, account number, routing number..." role="textbox" aria-label="Bank details" aria-multiline="true"></p>
+                        </div>
+                        <div class="invoice-totals">
+                            <table>
+                                <tr id="preview-subtotal-row">
+                                    <td>Subtotal:</td>
+                                    <td id="preview-subtotal">$0.00</td>
+                                </tr>
+                                <tr id="preview-discount-row" style="display:none;">
+                                    <td id="preview-discount-label">Discount:</td>
+                                    <td id="preview-discount">-$0.00</td>
+                                </tr>
+                                <tr id="preview-tax-row" style="display:none;">
+                                    <td id="preview-tax-label">Tax:</td>
+                                    <td id="preview-tax">$0.00</td>
+                                </tr>
+                                <tr id="preview-shipping-row" style="display:none;">
+                                    <td>Shipping:</td>
+                                    <td id="preview-shipping">$0.00</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td>Total:</td>
+                                    <td id="preview-total">$0.00</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Notes & Terms -->
+                    <div class="invoice-footer">
+                        <div id="preview-notes-section" class="invoice-notes section-with-remove">
+                            <h3>Notes <button type="button" class="btn-remove-section no-print" data-target="notes" title="Clear notes" aria-label="Clear notes">&times;</button></h3>
+                            <p id="preview-notes" class="editable" contenteditable="true" data-field="notes" data-placeholder="Additional notes..." role="textbox" aria-label="Invoice notes" aria-multiline="true"></p>
+                        </div>
+                        <div id="preview-terms-section" class="invoice-terms section-with-remove">
+                            <h3>Terms & Conditions <button type="button" class="btn-remove-section no-print" data-target="terms" title="Clear terms" aria-label="Clear terms and conditions">&times;</button></h3>
+                            <p id="preview-terms" class="editable" contenteditable="true" data-field="terms" data-placeholder="Payment terms..." role="textbox" aria-label="Terms and conditions" aria-multiline="true"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings & Templates Panel - hidden when printing -->
+            <aside class="templates-panel no-print">
+                <div class="panel-toolbar">
+                    <button type="button" class="panel-toggle" data-panel="templates" aria-expanded="true" title="Hide settings panel" aria-label="Hide settings panel">
+                        <span class="panel-toggle-label">Settings</span>
+                        <span class="panel-toggle-arrow" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <!-- Logo Position Setting -->
+                <div class="logo-position-settings">
+                    <h2>Logo Position</h2>
+                    <div class="form-group">
+                        <select id="logo-position" aria-label="Logo position">
+                            <option value="left">Left</option>
+                            <option value="right">Right</option>
+                            <option value="top">Top</option>
+                            <option value="bottom">Bottom</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Default Font Settings -->
+                <div class="font-settings">
+                    <h2>Default Font</h2>
+                    <div class="form-group">
+                        <label for="default-font-family">Font Family</label>
+                        <select id="default-font-family">
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="Calibri, sans-serif">Calibri</option>
+                            <option value="Consolas, monospace">Consolas</option>
+                            <option value="Courier New, monospace">Courier New</option>
+                            <option value="Garamond, serif">Garamond</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+                            <option value="Palatino Linotype, serif">Palatino</option>
+                            <option value="Segoe UI, sans-serif">Segoe UI</option>
+                            <option value="Tahoma, sans-serif">Tahoma</option>
+                            <option value="Times New Roman, serif">Times New Roman</option>
+                            <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+                            <option value="Verdana, sans-serif">Verdana</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="default-font-size">Font Size</label>
+                        <select id="default-font-size">
+                            <option value="10">10px</option>
+                            <option value="11">11px</option>
+                            <option value="12" selected>12px</option>
+                            <option value="14">14px</option>
+                            <option value="16">16px</option>
+                            <option value="18">18px</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Style</label>
+                        <div class="font-style-buttons">
+                            <button type="button" id="default-bold" class="btn-style" title="Bold"><b>B</b></button>
+                            <button type="button" id="default-italic" class="btn-style" title="Italic"><i>I</i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Templates -->
+                <div class="templates-section">
+                    <h2>Templates <button type="button" class="btn-help" id="btn-help-templates" title="How to use templates">?</button></h2>
+                    <div class="template-save">
+                        <div class="form-group">
+                            <input type="text" id="template-name" aria-label="Template name">
+                        </div>
+                        <button type="button" id="btn-save-template" class="btn btn-secondary btn-small">Save</button>
+                    </div>
+                    <div id="template-list" class="template-list">
+                        <!-- Templates will be rendered here -->
+                    </div>
+                    <div class="template-import-export">
+                        <button type="button" id="btn-export-templates" class="btn btn-small" title="Export templates to JSON file">Export</button>
+                        <button type="button" id="btn-import-templates" class="btn btn-small" title="Import templates from JSON file">Import</button>
+                        <input type="file" id="import-templates-file" accept=".json" style="display: none;" aria-label="Import templates file">
+                    </div>
+                    <div id="template-status" class="template-status"></div>
+                </div>
+            </aside>
+
+            <!-- Floating Font Toolbar -->
+            <div id="font-toolbar" class="font-toolbar" style="display: none;">
+                <select id="toolbar-font-family" title="Font Family" aria-label="Font Family">
+                    <option value="">Default</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Calibri, sans-serif">Calibri</option>
+                    <option value="Consolas, monospace">Consolas</option>
+                    <option value="Courier New, monospace">Courier New</option>
+                    <option value="Garamond, serif">Garamond</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+                    <option value="Palatino Linotype, serif">Palatino</option>
+                    <option value="Segoe UI, sans-serif">Segoe UI</option>
+                    <option value="Tahoma, sans-serif">Tahoma</option>
+                    <option value="Times New Roman, serif">Times New Roman</option>
+                    <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+                    <option value="Verdana, sans-serif">Verdana</option>
+                </select>
+                <select id="toolbar-font-size" title="Font Size" aria-label="Font Size">
+                    <option value="">Default</option>
+                    <option value="10">10px</option>
+                    <option value="11">11px</option>
+                    <option value="12">12px</option>
+                    <option value="14">14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                </select>
+                <button type="button" id="toolbar-bold" class="btn-toolbar" title="Bold"><b>B</b></button>
+                <button type="button" id="toolbar-italic" class="btn-toolbar" title="Italic"><i>I</i></button>
+                <button type="button" id="toolbar-underline" class="btn-toolbar" title="Underline"><u>U</u></button>
+                <button type="button" id="toolbar-clear" class="btn-toolbar btn-toolbar-clear" title="Reset to default (use global settings)">↺</button>
+            </div>
+        </main>
+
+        <!-- Footer - hidden when printing -->
+        <footer class="app-footer no-print">
+            <p>LocalInvoice - All data stored locally in your browser. Nothing is sent to any server.</p>
+        </footer>
+
+        <!-- Help Popup: About -->
+        <div class="help-popup-overlay no-print" id="help-popup-about">
+            <div class="help-popup">
+                <button type="button" class="help-popup-close" title="Close">&times;</button>
+                <h2>How LocalInvoice Works</h2>
+
+                <div class="help-section">
+                    <h3>100% Private &mdash; Nothing Leaves Your Device</h3>
+                    <p>LocalInvoice runs <strong>entirely in your browser</strong>. Your invoice data, company details, client information, and saved templates are stored in your browser's local storage. No servers, no accounts, no cloud &mdash; nothing is ever sent anywhere. Your data stays on your device and nowhere else.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Saving as PDF</h3>
+                    <p><strong>Print (Ctrl+P)</strong> is the recommended way to save your invoice as PDF. Use your browser's "Save as PDF" or "Microsoft Print to PDF" virtual printer. This produces a <strong>smaller file</strong> with <strong>selectable text</strong>, <strong>sharp vector graphics</strong>, and keeps everything 100% local.</p>
+                    <p><strong>Export PDF</strong> button is a fallback for cases when a virtual PDF printer is not available on your system. It uses a third-party library (html2pdf.js) loaded from a CDN to generate the PDF.</p>
+                    <p class="warning-text">Export PDF downsides: the library is fetched from an external CDN (a third party could theoretically see that a request was made), the resulting file is larger, text is not selectable (rendered as image), and visual fidelity may differ slightly from what you see on screen.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Keyboard Shortcuts</h3>
+                    <div class="shortcut-row">
+                        <span>Print / Save as PDF</span>
+                        <span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>P</kbd></span>
+                    </div>
+                    <div class="shortcut-row">
+                        <span>Save as template</span>
+                        <span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd></span>
+                    </div>
+                    <div class="shortcut-row">
+                        <span>New invoice</span>
+                        <span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>N</kbd></span>
+                    </div>
+                    <div class="shortcut-row">
+                        <span>Add new row (when on last item)</span>
+                        <span class="shortcut-keys"><kbd>Tab</kbd></span>
+                    </div>
+                    <div class="shortcut-row">
+                        <span>Close toolbar / deselect</span>
+                        <span class="shortcut-keys"><kbd>Esc</kbd></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Popup: Templates -->
+        <div class="help-popup-overlay no-print" id="help-popup-templates">
+            <div class="help-popup">
+                <button type="button" class="help-popup-close" title="Close">&times;</button>
+                <h2>Using Templates</h2>
+
+                <div class="help-section">
+                    <h3>What Are Templates?</h3>
+                    <p>Templates save a snapshot of your current invoice — company details, client info, items, adjustments, styling, and notes. Use them to quickly switch between different clients, invoice layouts, or reusable starting points.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Saving</h3>
+                    <p>Type a name in the text field and click <strong>Save</strong> (or press <kbd>Ctrl</kbd>+<kbd>S</kbd>). Up to 10 templates can be saved. Templates are stored in your browser's local storage — they never leave your device.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Loading</h3>
+                    <p>Click a template name to load it. This replaces your current invoice data with the saved template. The active template is shown in bold.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Deleting</h3>
+                    <p>Hover over a template and click the <strong>&times;</strong> button to delete it. You'll be asked to confirm.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Export &amp; Import</h3>
+                    <p>Use <strong>Export</strong> to save selected templates (or all, if none selected) to a JSON file for backup or transfer. Use <strong>Import</strong> to load templates from a previously exported file. Use the checkboxes to select which templates to export.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

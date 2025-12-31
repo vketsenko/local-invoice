@@ -1,0 +1,13 @@
+{
+  "name": "local-invoice",
+  "version": "1.0.0",
+  "description": "Privacy-focused, client-side invoice generator",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "terser": "^5.27.0",
+    "csso": "^5.0.5"
+  }
+}

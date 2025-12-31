@@ -1,0 +1,9 @@
+node_modules/
+dist/
+qa/
+.mcp.json
+.claude/
+.playwright-mcp/
+nginx/
+build.config.json
+screenshots/
